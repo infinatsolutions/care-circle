@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Care Circle v1",
+    "slug": "care-circle-v1",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "carecircle",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.example.carecirclev1"
+    },
+    "android": {
+      "package": "com.example.carecirclev1",
+      "adaptiveIcon": {
+        "backgroundColor": "#F7FBFF"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.svg"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
