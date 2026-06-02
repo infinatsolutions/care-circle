@@ -11,6 +11,7 @@
 ## Commands
 
 ```bash
+npm run setup:macos
 npm install
 npm run start
 npm run web

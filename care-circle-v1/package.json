@@ -4,6 +4,7 @@
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
+    "setup:macos": "bash scripts/setup-macos-and-launch.sh",
     "start": "expo start",
     "web": "expo start --web",
     "ios": "expo start --ios",

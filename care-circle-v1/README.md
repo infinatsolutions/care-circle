@@ -20,6 +20,18 @@ If this were used beyond a demo, families and care teams would still need a real
 - Native Expo builds use typed/simulated voice input in v1; no unsupported always-on background wake-word behavior is claimed.
 - Audio is handled locally where supported, although browser speech recognition implementations may use browser/vendor services depending on the user's browser.
 
+
+## One-command macOS setup and launch
+
+For a local macOS development machine, run:
+
+```bash
+cd care-circle-v1
+npm run setup:macos
+```
+
+The script installs/configures Xcode Command Line Tools, Homebrew, Git, Node.js, Watchman, target-specific simulator tooling where practical, project dependencies, health checks, and then launches Expo. Use `-- --target ios`, `-- --target android`, `-- --target start`, `-- --doctor`, or `-- --no-launch` to customize it.
+
 ## Install
 
 ```bash
