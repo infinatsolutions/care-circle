@@ -30,7 +30,7 @@ cd care-circle-v1
 npm run setup:macos
 ```
 
-The script installs/configures Xcode Command Line Tools, Homebrew, Git, Node.js, Watchman, target-specific simulator tooling where practical, project dependencies, health checks, and then launches Expo. Use `-- --target ios`, `-- --target android`, `-- --target start`, `-- --doctor`, or `-- --no-launch` to customize it.
+The script installs/configures Xcode Command Line Tools, Homebrew, Git, a supported Node.js LTS runtime, Watchman, target-specific simulator tooling where practical, project dependencies, health checks, and then launches Expo. Use `-- --target ios`, `-- --target android`, `-- --target start`, `-- --doctor`, or `-- --no-launch` to customize it. If your Mac has a very new Node version such as Node 26, the script temporarily prefers Homebrew `node@22` for Expo compatibility in that shell.
 
 ## Install
 

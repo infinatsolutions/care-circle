@@ -10,6 +10,7 @@ set -Eeuo pipefail
 IFS=$'\n\t'
 
 readonly MIN_NODE_MAJOR=20
+readonly MAX_TESTED_NODE_MAJOR=24
 readonly RECOMMENDED_NODE_FORMULA="node@22"
 
 TARGET="web"
@@ -27,6 +28,15 @@ if [[ -t 1 ]]; then
 else
   BOLD=""; DIM=""; RED=""; GREEN=""; YELLOW=""; BLUE=""; RESET=""
 fi
+
+format_command() {
+  local rendered=""
+  local arg
+  for arg in "$@"; do
+    rendered+="$(printf '%q' "${arg}") "
+  done
+  printf '%s' "${rendered% }"
+}
 
 log() { printf '%s\n' "${BLUE}▶${RESET} $*"; }
 success() { printf '%s\n' "${GREEN}✓${RESET} $*"; }
@@ -48,9 +58,9 @@ Options:
 
 What this script does on macOS:
   1. Verifies macOS and installs/configures Xcode Command Line Tools when missing.
-  2. Installs Homebrew when missing, then installs Git, Node, Watchman, and optional target tools.
+  2. Installs Homebrew when missing, then installs Git, supported Node.js LTS, Watchman, and optional target tools.
   3. Runs npm install in care-circle-v1.
-  4. Performs health checks: Node/npm versions, package scripts, Expo config, TypeScript, tests, lint.
+  4. Performs health checks: supported Node/npm versions, package scripts, Expo config, TypeScript, tests, lint.
   5. Launches Expo for web, iOS, Android, or the generic start target.
 
 Safety: this script never adds emergency dispatch behavior; it only prepares the local dev environment.
@@ -86,7 +96,7 @@ case "${TARGET}" in
 esac
 
 run() {
-  log "$*"
+  log "$(format_command "$@")"
   "$@"
 }
 
@@ -165,23 +175,44 @@ node_major() {
   node -p 'Number(process.versions.node.split(".")[0])' 2>/dev/null || printf '0'
 }
 
-ensure_node() {
-  if command -v node >/dev/null 2>&1 && [[ "$(node_major)" -ge "${MIN_NODE_MAJOR}" ]]; then
-    success "Node.js found: $(node --version)."
-  else
-    warn "Node.js ${MIN_NODE_MAJOR}+ is missing. Installing ${RECOMMENDED_NODE_FORMULA} with Homebrew."
+ensure_recommended_node() {
+  if ! brew list --versions "${RECOMMENDED_NODE_FORMULA}" >/dev/null 2>&1; then
     run brew install "${RECOMMENDED_NODE_FORMULA}"
-    local node_bin
-    node_bin="$(brew --prefix "${RECOMMENDED_NODE_FORMULA}")/bin"
-    export PATH="${node_bin}:${PATH}"
-    success "Node.js installed: $(node --version)."
   fi
+
+  local node_bin
+  node_bin="$(brew --prefix "${RECOMMENDED_NODE_FORMULA}")/bin"
+  export PATH="${node_bin}:${PATH}"
+}
+
+ensure_node() {
+  local major="0"
+  if command -v node >/dev/null 2>&1; then
+    major="$(node_major)"
+  fi
+
+  if [[ "${major}" -lt "${MIN_NODE_MAJOR}" ]]; then
+    warn "Node.js ${MIN_NODE_MAJOR}+ is missing. Installing ${RECOMMENDED_NODE_FORMULA} with Homebrew."
+    ensure_recommended_node
+  elif [[ "${major}" -gt "${MAX_TESTED_NODE_MAJOR}" ]]; then
+    warn "Node.js $(node --version) is newer than the Expo-tested range for this project. Using Homebrew ${RECOMMENDED_NODE_FORMULA} for this shell."
+    ensure_recommended_node
+  else
+    success "Node.js found: $(node --version)."
+  fi
+
+  if ! command -v node >/dev/null 2>&1 || [[ "$(node_major)" -lt "${MIN_NODE_MAJOR}" || "$(node_major)" -gt "${MAX_TESTED_NODE_MAJOR}" ]]; then
+    fail "Could not activate a supported Node.js version (${MIN_NODE_MAJOR}-${MAX_TESTED_NODE_MAJOR}). Install ${RECOMMENDED_NODE_FORMULA} and rerun."
+    exit 1
+  fi
+
+  success "Using Node.js: $(node --version) ($(command -v node))."
 
   if ! command -v npm >/dev/null 2>&1; then
     fail "npm is missing even though Node is installed. Reinstall Node and rerun."
     exit 1
   fi
-  success "npm found: $(npm --version)."
+  success "npm found: $(npm --version) ($(command -v npm))."
 }
 
 ensure_target_prerequisites() {
